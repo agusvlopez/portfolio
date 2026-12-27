@@ -1,0 +1,22 @@
+---
+const { tipo = 'flor', color = '#e8765c', style = '' } = Astro.props;
+---
+<svg class="forma" style={`color:${color};${style}`} viewBox="0 0 100 100" aria-hidden="true">
+  {tipo === 'flor' && [[50,27],[73,50],[50,73],[27,50]].map(([x, y]) => <circle cx={x} cy={y} r="23" />)}
+  {tipo === 'destello' && <path d="M50 0C54 32 68 46 100 50C68 54 54 68 50 100C46 68 32 54 0 50C32 46 46 32 50 0Z" />}
+  {tipo === 'asterisco' && <path class="linea" d="M50 8V92M14 29L86 71M14 71L86 29" />}
+</svg>
+
+<style>
+  .forma { position: absolute; width: clamp(28px, 4vw, 48px); fill: currentColor; pointer-events: none; }
+  .linea { stroke: currentColor; stroke-width: 14; stroke-linecap: round; }
+</style>
+
+<script>
+  import { animate, inView } from 'motion';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    inView('.forma', (el) => {
+      animate(el, { scale: [0, 1], rotate: [-90, 0] }, { duration: 0.7, ease: 'backOut' });
+    });
+  }
+</script>

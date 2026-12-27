@@ -1,0 +1,163 @@
+---
+import Forma from './Forma.astro';
+import { datos, contenido } from '../data/portfolio.js';
+const { lang = 'es' } = Astro.props;
+const t = contenido[lang];
+const perfil = { ...datos, frase: t.frase, bio: t.bio };
+const { proyectos } = t;
+const cv = [[t.titulos[0], t.educacion], [t.titulos[1], t.experiencia]];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{perfil.nombre} · Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <nav class="menu">
+    <a href="#sobre">{t.nav[0]}</a>
+    <a href="#proyectos">{t.nav[1]}</a>
+    <a href="#contacto">{t.nav[2]}</a>
+    <a href={t.otro.url}>{t.otro.texto}</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Portfolio.</h1>
+      <p><span>{perfil.nombre}</span><strong>{perfil.anio}</strong></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="sobre grid" id="sobre">
+      <div>
+        <h2 class="frase">{perfil.frase}</h2>
+        <div class="bio">
+          {perfil.foto ? <img src={perfil.foto} alt={perfil.nombre} /> : <div class="hueco">Tu foto</div>}
+          <div>
+            <p>{perfil.bio}</p>
+            <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
+          </div>
+        </div>
+      </div>
+      <aside>
+        {cv.map(([nombre, items]) => (
+          <div>
+            <h3>{nombre}</h3>
+            {items.map((i) => (
+              <div class="item">
+                <span>{i.fecha}</span>
+                <p><strong>{i.titulo}</strong><br />{i.lugar}</p>
+              </div>
+            ))}
+          </div>
+        ))}
+        <a class="cv" href={t.cv.archivo} download>{t.cv.texto}</a>
+      </aside>
+    </section>
+
+    <div id="proyectos">
+      {proyectos.map((p, n) => (
+        <article class="proyecto grid">
+          <div class="info">
+            <span class="num">{String(n + 1).padStart(2, '0')}.</span>
+            <div>
+              <h2>{p.titulo}</h2>
+              <p>{p.texto}</p>
+              <div class="enlaces">
+                {p.figma && <a href={p.figma} target="_blank" rel="noopener noreferrer">{t.enlaces.figma}</a>}
+                {p.codigo && <a href={p.codigo} target="_blank" rel="noopener noreferrer">{t.enlaces.codigo}</a>}
+              </div>
+            </div>
+          </div>
+          <figure class="reveal">
+            <a href={p.href} target="_blank">
+              {p.imagen ? <img src={p.imagen} alt={p.titulo} loading="lazy" /> : <div class="hueco">Imagen del proyecto</div>}
+            </a>
+          </figure>
+        </article>
+      ))}
+    </div>
+
+    <footer id="contacto">
+      <a href={`mailto:${perfil.email}`}>{t.contacto}</a>
+      <div class="redes">
+        <a href={perfil.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href={perfil.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    import { animate, inView } from 'motion';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      animate('.hero div', { opacity: [0, 1], y: [30, 0] }, { duration: 0.8 });
+      // Las imágenes se "destapan" al entrar en pantalla
+      inView('.reveal', (el) => {
+        animate(el, { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'] }, { duration: 0.9, ease: 'easeOut' });
+      }, { amount: 0.2 });
+    }
+  </script>
+</body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #f5f5f5; color: #000; font: 400 1rem/1.5 'Inter Tight', Helvetica, Arial, sans-serif; }
+  h1, h2, .num { letter-spacing: -0.04em; line-height: 1.05; }
+  a { color: inherit; }
+  img { display: block; width: 100%; }
+  .hero { min-height: 90svh; display: grid; place-items: center; }
+  h1 { font-size: clamp(3.5rem, 13vw, 10rem); }
+  .hero p { display: flex; justify-content: space-between; }
+  main { max-width: 1200px; margin: auto; padding: 0 6vw; }
+  .grid { display: grid; gap: 3rem; padding-block: 6rem; }
+  .frase { font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: 3rem; }
+  .bio { display: grid; grid-template-columns: 2fr 3fr; gap: 1.5rem; }
+  .bio p { margin-bottom: 1.5rem; }
+  .bio img { aspect-ratio: 3/4; object-fit: cover; filter: grayscale(1); }
+  .hueco { background: #e8e8e8; aspect-ratio: 3/4; display: grid; place-items: center; color: #555; }
+  aside { display: grid; gap: 3rem; align-content: start; font-size: .875rem; }
+  h3 { font-size: 1rem; margin-bottom: 1rem; }
+  .item { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+  .item span { color: #666; }
+  .info { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+  .num { font-size: clamp(4rem, 9vw, 7rem); font-weight: 700; }
+  .info h2 { font-size: 1.5rem; margin-bottom: .5rem; }
+  figure .hueco { aspect-ratio: 4/3; }
+  @media (min-width: 800px) {
+    .sobre { grid-template-columns: 2fr 1fr; gap: 5rem; }
+    .proyecto { grid-template-columns: 1fr 2fr; }
+  }
+  @media (max-width: 500px) { .bio { grid-template-columns: 1fr; } }
+
+  html { scroll-behavior: smooth; }
+  .menu {
+    position: fixed; top: 1rem; right: 6vw; z-index: 10;
+    display: flex; gap: 1.5rem; font-size: .875rem;
+    padding: .5rem 1.25rem;
+    color: #000;
+    background: rgb(245 245 245 / .6);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-radius: 999px;
+  }
+  .menu a { text-decoration: none; padding-block: .25rem; border-bottom: 1px solid transparent; }
+  .menu a:hover, .menu a:focus-visible { border-color: currentColor; }
+  footer { padding: 8rem 6vw; text-align: center; }
+  footer a { font-size: clamp(2.5rem, 9vw, 7rem); font-weight: 700; letter-spacing: -0.04em; text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  .redes { display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; }
+  .redes a { font-size: 1rem; font-weight: 400; letter-spacing: 0; text-decoration: none; border-bottom: 1px solid transparent; }
+  .redes a:hover, .redes a:focus-visible { border-color: currentColor; }
+
+  .cv { justify-self: start; padding: .6rem 1.25rem; border: 1px solid #000; border-radius: 999px; text-decoration: none; transition: background .2s, color .2s; }
+  .cv:hover, .cv:focus-visible { background: #000; color: #fff; }
+
+  .enlaces { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+  .enlaces a { padding: .5rem 1rem; border: 1px solid #000; border-radius: 999px; font-size: .875rem; text-decoration: none; }
+  .enlaces a:hover, .enlaces a:focus-visible { background: #000; color: #fff; }
+</style>
